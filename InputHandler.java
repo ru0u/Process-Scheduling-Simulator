@@ -19,21 +19,21 @@ public class InputHandler {
 
     List<Process> processes = new ArrayList<>();
 
-    System.out.println("************** Scheduling Simulator **************");
+    
     //1- Request the number of processes
-    System.out.print("\n1- Enter the number of processes to simulate: ");
+    System.out.print("\n Number of processes: ");
     int numProcesses = scanner.nextInt();
+
+    System.out.println("Arrival times, burst times, and priorities are as follows:");
     //2- Loop to read data for each process
         for (int i = 1; i <= numProcesses; i++) {
-            System.out.print("\nData for Process P" + i );
-            
-            System.out.print("Arrival Time (AT): ");
+             System.out.print("P" + i + ": Arrival time = ");
             double at = scanner.nextDouble();
-            
-            System.out.print("CPU Burst Time (BT): ");
+
+             System.out.print(", Burst time = ");
             double bt = scanner.nextDouble();
-            
-            System.out.print("Priority (PR - Lower number is higher priority): ");
+
+             System.out.print(", Priority = ");   
             int pr = scanner.nextInt();
 
             //Create the process object and store it **relies on the constructor defined by Person A**
@@ -42,11 +42,10 @@ public class InputHandler {
         }
 
         //3- Read the time quantum
-        System.out.print("\n2- Enter the Time Quantum (q) for Round Robin: ");
+         System.out.print("Time Quantum (RR): ");
         double quantum = scanner.nextDouble();
    
-        //4- Print a summary
-        printInputSummary(processes);
+        
 
         
 
@@ -56,37 +55,11 @@ public class InputHandler {
     
 
 
-    private void printInputSummary(List<Process> processes) {
-    System.out.println("\n************** Input Process Summary **************");
-    
-    for (int i = 0; i < 51; i++) {
-        System.out.print("*");
-    }
-    
-    System.out.println();
-
-    System.out.printf("%-5s | %-8s | %-8s | %-8s%n", "ID", "AT", "BT", "Priority");
-
-    for (int i = 0; i < 51; i++) {
-        System.out.print("*");
-    }
-    System.out.println();
-
-
-    // Print each process
-    for (Process p : processes) {
-        System.out.println(p.toString());
-    }
-
-    for (int i = 0; i < 51; i++) {
-        System.out.print("*");
-    }
-    System.out.println();
     }
 
 
     
 
 
-}
+
 
