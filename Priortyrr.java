@@ -13,6 +13,10 @@ public class Priortyrr {
 
         int totalProcesses = processes.size();
         int completed = 0;
+        
+        System.out.println("\n===== Priority Queue with Round Robin =====");// Header
+        System.out.println("Time\t\t Process");    // Gantt Chart Header
+
         while (completed < totalProcesses) {
             
             for (Process p : processes) {
@@ -26,14 +30,18 @@ public class Priortyrr {
                 continue;
             }
             readyQueue.sort(Comparator.comparingInt(Process::getPriority));
-
             Process currentProcess = readyQueue.get(0);
             currentProcess.setStartTime(currentTime);
 
+            double startTime = currentTime;// Gantt Chart Output
             double executionTime = Math.min(quantum, currentProcess.getRemainingTime());
             currentProcess.setRemainingTime(currentProcess.getRemainingTime() - executionTime);
             ganttChart.add(currentProcess.getId() + " (" + currentTime + " -> " + (currentTime + executionTime) + ")");
             currentTime += executionTime;
+            double finishTime = currentTime;
+            
+            System.out.printf("%d-%d\t    %s\n", (int) startTime, (int) finishTime, currentProcess.getId());// Gantt Chart Output
+
 
                 if (currentProcess.getRemainingTime() <= 0) {
                 currentProcess.setCompletionTime(currentTime);
@@ -42,6 +50,7 @@ public class Priortyrr {
             } else {
                 
                 readyQueue.remove(currentProcess);
+                
                 
                 int lastIndex = -1;
                 for (int i = readyQueue.size() - 1; i >= 0; i--) {
@@ -69,6 +78,11 @@ public class Priortyrr {
         double avgWT = totalWT / totalProcesses;
         double avgTAT = totalTAT / totalProcesses;
         double cpuUtilization = 100.0; 
+
+        System.out.println("\nPerformance Matrics");
+        System.out.printf("Average Turnaround Time: %.2f\n", avgTAT);
+        System.out.printf("Average Waiting Time: %.2f\n", avgWT);
+        System.out.printf("CPU Utilization: %d%%\n", (int) cpuUtilization);
         
 
 
