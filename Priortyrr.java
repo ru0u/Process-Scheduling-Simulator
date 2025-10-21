@@ -6,85 +6,88 @@ public class Priortyrr {
      * @param quantum
      */
     public void runPriortyRR(List<Process>processes, int quantum){
-        processes.sort(Comparator.comparingDouble(Process::getArrivalTime));
-        double currentTime=0;
-         List<Process> readyQueue = new ArrayList<>();
-         List<String> ganttChart = new ArrayList<>();
-
+        double currentTime = 0;
+        List<Process> readyQueue = new ArrayList<>();
         int totalProcesses = processes.size();
         int completed = 0;
-        
-        System.out.println("\n===== Priority Queue with Round Robin =====");// Header
-        System.out.println("Time\t\t Process");    // Gantt Chart Header
+
+        // Sort by arrival time
+        processes.sort(Comparator.comparingDouble(Process::getArrivalTime));
+
+        System.out.println("===== Priority Queue with Round Robin =====");
+        System.out.println("Time\tProcess");
 
         while (completed < totalProcesses) {
-            
+
+            // Add processes that have arrived
             for (Process p : processes) {
                 if (p.getArrivalTime() <= currentTime && !readyQueue.contains(p) && p.getRemainingTime() > 0) {
                     readyQueue.add(p);
                 }
             }
 
-              if (readyQueue.isEmpty()) {
+            if (readyQueue.isEmpty()) {
                 currentTime++;
                 continue;
             }
-            readyQueue.sort(Comparator.comparingInt(Process::getPriority));
-            Process currentProcess = readyQueue.get(0);
-            currentProcess.setStartTime(currentTime);
 
-            double startTime = currentTime;// Gantt Chart Output
-            double executionTime = Math.min(quantum, currentProcess.getRemainingTime());
-            currentProcess.setRemainingTime(currentProcess.getRemainingTime() - executionTime);
-            ganttChart.add(currentProcess.getId() + " (" + currentTime + " -> " + (currentTime + executionTime) + ")");
-            currentTime += executionTime;
-            double finishTime = currentTime;
-            
-            System.out.printf("%d-%d\t    %s\n", (int) startTime, (int) finishTime, currentProcess.getId());// Gantt Chart Output
-
-
-                if (currentProcess.getRemainingTime() <= 0) {
-                currentProcess.setCompletionTime(currentTime);
-                completed++;
-                readyQueue.remove(currentProcess);
-            } else {
-                
-                readyQueue.remove(currentProcess);
-                
-                
-                int lastIndex = -1;
-                for (int i = readyQueue.size() - 1; i >= 0; i--) {
-                    if (readyQueue.get(i).getPriority() == currentProcess.getPriority()) {
-                        lastIndex = i;
-                        break;
-                    }
+            // Find the highest priority (lowest value)
+            int highestPriority = Integer.MAX_VALUE;
+            for (Process p : readyQueue) {
+                if (p.getPriority() < highestPriority) {
+                    highestPriority = p.getPriority();
                 }
-                if (lastIndex == -1) readyQueue.add(currentProcess);
-                else readyQueue.add(lastIndex + 1, currentProcess);
             }
 
+            // Pick first process with that priority (Round Robin)
+            Process currentProcess = null;
+            for (Process p : readyQueue) {
+                if (p.getPriority() == highestPriority) {
+                    currentProcess = p;
+                    break;
+                }
+            }
 
+            readyQueue.remove(currentProcess);
 
+            if (currentProcess.getStartTime() == -1) {
+                currentProcess.setStartTime(currentTime);
+            }
 
-        }//while
+            double execTime = Math.min(quantum, currentProcess.getRemainingTime());
+            System.out.println((int) currentTime + "-" + (int) (currentTime + execTime) + " \t" + currentProcess.getId());
+            currentTime += execTime;
+            currentProcess.setRemainingTime(currentProcess.getRemainingTime() - execTime);
 
-          double totalWT = 0;
-        double totalTAT = 0;
-        for (Process p : processes) {
-            totalWT += p.getWaitingTime();
-            totalTAT += p.getTurnaroundTime();
+            // Add newly arrived processes
+            for (Process p : processes) {
+                if (p.getArrivalTime() <= currentTime && !readyQueue.contains(p) && p.getRemainingTime() > 0) {
+                    readyQueue.add(p);
+                }
+            }
+
+            // Requeue if not finished
+            if (currentProcess.getRemainingTime() > 0) {
+                readyQueue.add(currentProcess);
+            } else {
+                currentProcess.setCompletionTime(currentTime);
+                currentProcess.setTurnaroundTime(currentProcess.getCompletionTime() - currentProcess.getArrivalTime());
+                currentProcess.setWaitingTime(currentProcess.getTurnaroundTime() - currentProcess.getBurstTime());
+                completed++;
+            }
         }
 
-        double avgWT = totalWT / totalProcesses;
-        double avgTAT = totalTAT / totalProcesses;
-        double cpuUtilization = 100.0; 
+        // Calculate averages
+        double totalTAT = 0, totalWT = 0;
+        for (Process p : processes) {
+            totalTAT += p.getTurnaroundTime();
+            totalWT += p.getWaitingTime();
+        }
 
-        System.out.println("\nPerformance Matrics");
-        System.out.printf("Average Turnaround Time: %.2f\n", avgTAT);
-        System.out.printf("Average Waiting Time: %.2f\n", avgWT);
-        System.out.printf("CPU Utilization: %d%%\n", (int) cpuUtilization);
-        
-
+        System.out.println("Performance Metrics");
+        System.out.printf("Average Turnaround Time: %.2f\n", totalTAT / totalProcesses);
+        System.out.printf("Average Waiting Time: %.2f\n", totalWT / totalProcesses);
+        System.out.println("CPU Utilization: 100%");
 
 
 
