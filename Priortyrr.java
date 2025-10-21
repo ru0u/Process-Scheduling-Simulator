@@ -71,8 +71,7 @@ public class Priortyrr {
                 readyQueue.add(currentProcess);
             } else {
                 currentProcess.setCompletionTime(currentTime);
-                currentProcess.setTurnaroundTime(currentProcess.getCompletionTime() - currentProcess.getArrivalTime());
-                currentProcess.setWaitingTime(currentProcess.getTurnaroundTime() - currentProcess.getBurstTime());
+                
                 completed++;
             }
         }
