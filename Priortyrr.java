@@ -6,14 +6,6 @@ public class Priortyrr {
      * @param quantum
      */
     public void runPriortyRR(List<Process>processes, int quantum){
-       import java.util.*;
-public class Priortyrr {
-  
-    /**
-     * @param processes
-     * @param quantum
-     */
-    public void runPriortyRR(List<Process>processes, int quantum){
         
       processes.sort(Comparator.comparingDouble(Process::getArrivalTime));
         double time = 0;
